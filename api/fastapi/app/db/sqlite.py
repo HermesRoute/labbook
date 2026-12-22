@@ -6,8 +6,8 @@ from typing import Optional
 from sqlalchemy import create_engine, func
 from sqlalchemy.orm import Session
 
-from models import Base, StudySession, Cert, Project
-from db.base import Repository
+from app.models import Base, StudySession, Cert, Project
+from app.db.base import Repository
 
 class SQLiteRepository(Repository):
     def __init__(self, db_url: str = "sqlite:///labbook.db"):

@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from datetime import date, datetime
 from typing import Optional
 
-from models import StudySession, Project, Cert
+from app.models import StudySession, Project, Cert
 
 class Repository(ABC):
     @abstractmethod
