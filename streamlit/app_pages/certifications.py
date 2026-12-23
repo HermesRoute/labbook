@@ -40,18 +40,26 @@ if active_certs:
                     st.link_button("Vendor page", cert["vendor_url"])
             with col2:
                 if cert["status"] != "completed":
-                    if st.button("Mark complete", key=f"complete-{cert['id']}"):
-                        requests.patch(
-                            f"{API_URL}/api/certs/{cert['id']}",
-                            json={
-                                "status": "completed",
-                                "completed_date": str(date.today()),
-                            },
-                        )
-                        st.rerun()
+                    with st.popover("Mark complete"):
+                        completed_date = st.date_input(
+                            "Completion date",
+                            value=date.today(),
+                            key=f"completed-date-{cert['id']}",
+                        ) 
+                        if st.button("Confirm", key=f"confirm-complete-{cert['id']}"):
+                            requests.patch(
+                                f"{API_URL}/api/certs/{cert['id']}",
+                                json={
+                                    "status": "completed",
+                                    "completed_date": str(completed_date),
+                                },
+                            )
+                            st.rerun()
             with st.expander("Edit"):
                 new_name = st.text_input("Name", value=cert["name"], key=f"name-{cert['id']}")
                 new_vendor_url = st.text_input("Vendor URL", value=cert.get("vendor_url", ""), key=f"url-{cert['id']}")
+                current_start = date.fromisoformat(cert["start_date"]) if cert.get("start_date") else None
+                new_start_date = st.date_input("Start date", value=current_start, key=f"start_date-{cert['id']}")
                 new_status = st.segmented_control(
                     "Status", 
                     options=["planned", "active", "paused"], 
@@ -64,6 +72,7 @@ if active_certs:
                         json={
                             "name": new_name,
                             "vendor_url": new_vendor_url or None,
+                            "start_date": str(new_start_date) if new_start_date else None,
                             "status": new_status,
                         }
                     )
@@ -91,7 +100,7 @@ with st.container():
                 json={
                     "name": name,
                     "category": category,
-                    "vendor_url": vendor_url,
+                    "vendor_url": vendor_url if vendor_url else None,
                     "start_date": str(start_date) if start_date else None,
                 },
             )
