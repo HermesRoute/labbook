@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 from datetime import date
 
@@ -21,6 +22,21 @@ def create_app() -> FastAPI:
         title="Labbook",
         version="0.1.0",
     )
+        
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:8080",
+            "http://localhost:8501",
+            "https://labbook.hermesroute.com",
+            "https://labbook-azure.hermesroute.com",
+            "https://labbook-aws.hermesroute.com",
+            "https://labbook-cloudflare.hermesroute.com",
+        ],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     repo = SQLiteRepository()
 
     @app.get("/api/health")
