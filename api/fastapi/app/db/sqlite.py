@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Optional
+import os
 
 from sqlalchemy import create_engine, func
 from sqlalchemy.orm import Session
@@ -10,7 +11,10 @@ from app.models import Base, StudySession, Cert, Project
 from app.db.base import Repository
 
 class SQLiteRepository(Repository):
-    def __init__(self, db_url: str = "sqlite:///labbook.db"):
+    def __init__(self, db_url: str = None):
+        if db_url is None:
+            db_path = os.environ.get("DB_PATH", "labbook.db")
+            db_url = f"sqlite:///{db_path}"
         self.engine = create_engine(db_url)
         Base.metadata.create_all(self.engine)
 
