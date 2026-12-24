@@ -26,7 +26,7 @@ resource "azurerm_container_app" "labbook" {
   revision_mode = "Single"
   ingress {
     external_enabled = true
-    target_port = 80
+    target_port = 8501
     transport = "auto"
 
     traffic_weight {
@@ -114,9 +114,35 @@ resource "azurerm_container_app" "labbook" {
   template {
     container {
         name = "labbook"
-        image = "mcr.microsoft.com/k8se/quickstart:latest"
+        image = "ghcr.io/hermesroute/labbook:latest"
         cpu = 0.25
         memory = "0.5Gi"
+
+        env {
+          name  = "DB_PATH"
+          value = "/app/data/labbook.db"
+        }
+        env {
+          name  = "AZURE_TENANT_ID"
+          value = var.tenant_id
+        }
+        env {
+          name  = "AZURE_CLIENT_ID"
+          value = var.client_id
+        }
+        env {
+          name        = "AZURE_CLIENT_SECRET"
+          secret_name = "azure-client-secret"
+        }
+        env {
+          name  = "REDIRECT_URI"
+          value = "https://labbook-azure.hermesroute.com"
+        }
     }
+  }
+
+  secret{
+    name = "azure-client-secret"
+    value = var.client_secret
   }
 }
