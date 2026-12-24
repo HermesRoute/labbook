@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, status, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 from datetime import date
@@ -16,6 +16,8 @@ from app.schemas import (
     ProjectRead,
     ProjectUpdate,
 )
+
+from app.auth import require_auth
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -43,7 +45,7 @@ def create_app() -> FastAPI:
     def get_health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/api/sessions", response_model=SessionRead, status_code=status.HTTP_201_CREATED)
+    @app.post("/api/sessions", response_model=SessionRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_auth)])
     def add_session(body: SessionCreate) -> SessionRead:
         return repo.add_session(
             date=body.date,
@@ -93,7 +95,7 @@ def create_app() -> FastAPI:
             completed_date=completed_date,
         )
 
-    @app.post("/api/certs", response_model=CertRead, status_code=status.HTTP_201_CREATED)
+    @app.post("/api/certs", response_model=CertRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_auth)])
     def add_cert(body: CertCreate) -> CertRead:
         return repo.add_cert(
             name=body.name,
@@ -117,7 +119,7 @@ def create_app() -> FastAPI:
             completed_date=completed_date,
         )
 
-    @app.patch("/api/certs/{id}", response_model=CertRead)
+    @app.patch("/api/certs/{id}", response_model=CertRead, dependencies=[Depends(require_auth)])
     def update_cert(id: int, body: CertUpdate) -> CertRead:
         return repo.update_cert(
             id=id,
@@ -141,7 +143,7 @@ def create_app() -> FastAPI:
             completed_date=completed_date,
         )
 
-    @app.post("/api/projects", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
+    @app.post("/api/projects", response_model=ProjectRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_auth)])
     def add_project(body: ProjectCreate) -> ProjectRead:
         return repo.add_project(
             name=body.name,
@@ -153,7 +155,7 @@ def create_app() -> FastAPI:
             github_url=body.github_url,
         )
 
-    @app.patch("/api/projects/{id}", response_model=ProjectRead)
+    @app.patch("/api/projects/{id}", response_model=ProjectRead, dependencies=[Depends(require_auth)])
     def update_project(id: int, body: ProjectUpdate) -> ProjectRead:
         return repo.update_project(
             id=id,

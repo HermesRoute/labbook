@@ -4,6 +4,8 @@ import streamlit as st
 import requests
 from datetime import date
 
+from auth import get_auth_headers
+
 st.title("Log a session")
 
 API_URL = "http://localhost:8000"
@@ -27,7 +29,8 @@ def log_session(session_date: date, hours: float, type: str, ref_name: str, note
             "type": type,
             "ref_name": ref_name,
             "notes": notes,
-        }
+        },
+        headers=get_auth_headers(),
     )
 
     if response.status_code == 201:
