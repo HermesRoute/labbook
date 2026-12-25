@@ -146,3 +146,49 @@ resource "azurerm_container_app" "labbook" {
     value = var.client_secret
   }
 }
+
+resource "azurerm_cosmosdb_account" "labbook" {
+  name = "cosmos-${var.project}"
+  location = "eastus"
+  resource_group_name = azurerm_resource_group.labbook.name
+  offer_type = "Standard"
+  free_tier_enabled = true
+  kind = "GlobalDocumentDB"
+  consistency_policy {
+    consistency_level = "Session"
+  }
+  geo_location {
+    location = "eastus"
+    failover_priority = 0
+  }
+}
+
+resource "azurerm_cosmosdb_sql_database" "labbook" {
+  name = "labbook"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+}
+
+resource "azurerm_cosmosdb_sql_container" "sessions" {
+  name = "sessions"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/type"]
+}
+
+resource "azurerm_cosmosdb_sql_container" "certs" {
+  name = "certs"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/status"]
+}
+
+resource "azurerm_cosmosdb_sql_container" "projects" {
+  name = "projects"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/status"]
+}
