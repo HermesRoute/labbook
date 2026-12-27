@@ -123,6 +123,18 @@ resource "azurerm_container_app" "labbook" {
           value = "/app/data/labbook.db"
         }
         env {
+          name = "DB_BACKEND"
+          value = "cosmos"
+        }
+        env {
+          name = "COSMOS_ENDPOINT"
+          value = azurerm_cosmosdb_account.labbook.endpoint
+        }
+        env {
+          name = "COSMOS_KEY"
+          secret_name = "cosmos-key"
+        }
+        env {
           name  = "AZURE_TENANT_ID"
           value = var.tenant_id
         }
@@ -141,8 +153,58 @@ resource "azurerm_container_app" "labbook" {
     }
   }
 
-  secret{
+  secret {
     name = "azure-client-secret"
     value = var.client_secret
   }
+  secret {
+    name = "cosmos-key"
+    value = azurerm_cosmosdb_account.labbook.primary_key
+  }
+}
+
+resource "azurerm_cosmosdb_account" "labbook" {
+  name = "cosmos-${var.project}"
+  location = "eastus"
+  resource_group_name = azurerm_resource_group.labbook.name
+  offer_type = "Standard"
+  free_tier_enabled = true
+  kind = "GlobalDocumentDB"
+  consistency_policy {
+    consistency_level = "Session"
+  }
+  geo_location {
+    location = "eastus"
+    failover_priority = 0
+  }
+}
+
+resource "azurerm_cosmosdb_sql_database" "labbook" {
+  name = "labbook"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+}
+
+resource "azurerm_cosmosdb_sql_container" "sessions" {
+  name = "sessions"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/type"]
+}
+
+resource "azurerm_cosmosdb_sql_container" "certs" {
+  name = "certs"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/status"]
+}
+
+resource "azurerm_cosmosdb_sql_container" "projects" {
+  name = "projects"
+  resource_group_name = azurerm_resource_group.labbook.name
+  account_name = azurerm_cosmosdb_account.labbook.name
+  database_name = azurerm_cosmosdb_sql_database.labbook.name
+  partition_key_paths = ["/status"]
 }
