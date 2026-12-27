@@ -24,6 +24,9 @@ resource "azurerm_container_app" "labbook" {
   container_app_environment_id = azurerm_container_app_environment.labbook.id
   resource_group_name = azurerm_resource_group.labbook.name
   revision_mode = "Single"
+  identity {
+    type = "SystemAssigned"
+  }
   ingress {
     external_enabled = true
     target_port = 8501
@@ -155,11 +158,13 @@ resource "azurerm_container_app" "labbook" {
 
   secret {
     name = "azure-client-secret"
-    value = var.client_secret
+    key_vault_secret_id = azurerm_key_vault_secret.client_secret.id
+    identity = "System"
   }
   secret {
     name = "cosmos-key"
-    value = azurerm_cosmosdb_account.labbook.primary_key
+    key_vault_secret_id = azurerm_key_vault_secret.cosmos_key.id
+    identity = "System"
   }
 }
 
@@ -207,4 +212,43 @@ resource "azurerm_cosmosdb_sql_container" "projects" {
   account_name = azurerm_cosmosdb_account.labbook.name
   database_name = azurerm_cosmosdb_sql_database.labbook.name
   partition_key_paths = ["/status"]
+}
+
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_key_vault" "labbook" {
+  name = "kv-${var.project}"
+  location = azurerm_resource_group.labbook.location
+  resource_group_name = azurerm_resource_group.labbook.name
+  tenant_id = data.azurerm_client_config.current.tenant_id
+  sku_name = "standard"
+  rbac_authorization_enabled = true
+  soft_delete_retention_days = 7
+  purge_protection_enabled = false
+}
+
+resource "azurerm_role_assignment" "terraform_kv_admin" {
+  scope = azurerm_key_vault.labbook.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id = data.azurerm_client_config.current.object_id
+}
+
+resource "azurerm_role_assignment" "app_kv_reader" {
+  scope = azurerm_key_vault.labbook.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id = azurerm_container_app.labbook.identity[0].principal_id
+}
+
+resource "azurerm_key_vault_secret" "cosmos_key" {
+  name = "cosmos-key"
+  value = azurerm_cosmosdb_account.labbook.primary_key
+  key_vault_id = azurerm_key_vault.labbook.id
+  depends_on = [azurerm_role_assignment.terraform_kv_admin]
+}
+
+resource "azurerm_key_vault_secret" "client_secret" {
+  name = "azure-client-secret"
+  value = var.client_secret
+  key_vault_id = azurerm_key_vault.labbook.id
+  depends_on = [azurerm_role_assignment.terraform_kv_admin]
 }
