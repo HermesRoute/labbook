@@ -13,7 +13,7 @@ class SessionCreate(BaseModel):
     notes: Optional[str] = None
 
 class SessionRead(BaseModel):
-    id: int
+    id: str
     date: date
     hours: float
     type: str
@@ -33,7 +33,7 @@ class CertCreate(BaseModel):
     vendor_url: Optional[str] = None
 
 class CertRead(BaseModel):
-    id: int
+    id: str
     name: str
     category: str
     status: str
@@ -62,7 +62,7 @@ class ProjectCreate(BaseModel):
     github_url: Optional[str] = None
 
 class ProjectRead(BaseModel):
-    id: int
+    id: str
     name: str
     description: str
     status: str
