@@ -3,3 +3,4 @@ uvicorn==0.58.0
 SQLAlchemy==2.1.10
 pydantic==2.14.4
 PyJWT[crypto]
+azure-cosmos==4.17.2

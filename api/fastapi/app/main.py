@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+import os
 from fastapi import FastAPI, status, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 from datetime import date
 
-from app.db.sqlite import SQLiteRepository
 from app.schemas import (
     SessionCreate,
     SessionRead,
@@ -39,7 +39,12 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    repo = SQLiteRepository()
+    if os.environ.get("DB_BACKEND") == "cosmos":
+        from app.db.cosmos import CosmosDBRepository
+        repo = CosmosDBRepository()
+    else:
+        from app.db.sqlite import SQLiteRepository
+        repo = SQLiteRepository()
 
     @app.get("/api/health")
     def get_health() -> dict[str, str]:
@@ -120,7 +125,7 @@ def create_app() -> FastAPI:
         )
 
     @app.patch("/api/certs/{id}", response_model=CertRead, dependencies=[Depends(require_auth)])
-    def update_cert(id: int, body: CertUpdate) -> CertRead:
+    def update_cert(id: str, body: CertUpdate) -> CertRead:
         return repo.update_cert(
             id=id,
             name=body.name,
@@ -156,7 +161,7 @@ def create_app() -> FastAPI:
         )
 
     @app.patch("/api/projects/{id}", response_model=ProjectRead, dependencies=[Depends(require_auth)])
-    def update_project(id: int, body: ProjectUpdate) -> ProjectRead:
+    def update_project(id: str, body: ProjectUpdate) -> ProjectRead:
         return repo.update_project(
             id=id,
             name=body.name,

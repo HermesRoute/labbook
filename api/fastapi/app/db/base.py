@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from datetime import date, datetime
+from datetime import date
 from typing import Optional
-
-from app.models import StudySession, Project, Cert
 
 class Repository(ABC):
     @abstractmethod
@@ -15,7 +13,7 @@ class Repository(ABC):
         type: str,
         ref_name: str, 
         notes: Optional[str] = None, 
-    ) -> StudySession:
+    ) -> dict:
         ...
 
     @abstractmethod
@@ -25,7 +23,7 @@ class Repository(ABC):
         ref_name: Optional[str] = None,
         start_date: Optional[date] = None,
         end_date: Optional[date] = None,
-    ) -> list[StudySession]:
+    ) -> list[dict]:
         ...
 
     @abstractmethod
@@ -46,7 +44,7 @@ class Repository(ABC):
         completed_date: Optional[date] = None,
         total_hours: float = 0.0,
         vendor_url: Optional[str] = None,
-    ) -> Cert:                 
+    ) -> dict:                 
         ...
 
     @abstractmethod
@@ -57,7 +55,7 @@ class Repository(ABC):
         status: Optional[str] = None,
         start_date: Optional[date] = None,
         completed_date: Optional[date] = None,
-    ) -> list[Cert]:
+    ) -> list[dict]:
         ...
 
     @abstractmethod
@@ -66,7 +64,7 @@ class Repository(ABC):
         category: Optional[str] = None,
         start_date: Optional[date] = None,
         completed_date: Optional[date] = None,
-    ) -> list[Cert]:
+    ) -> list[dict]:
         ...
 
     @abstractmethod
@@ -79,7 +77,7 @@ class Repository(ABC):
         start_date: Optional[date] = None,
         completed_date: Optional[date] = None,
         vendor_url: Optional[str] = None,
-    ) -> Cert:
+    ) -> dict:
         ...
 
     @abstractmethod
@@ -92,7 +90,7 @@ class Repository(ABC):
         completed_date: Optional[date] = None,
         total_hours: float = 0.0,
         github_url: Optional[str] = None,
-    ) -> Project:
+    ) -> dict:
         ...
 
     @abstractmethod
@@ -101,7 +99,7 @@ class Repository(ABC):
         status: Optional[str] = None,
         start_date: Optional[date] = None,
         completed_date: Optional[date] = None,
-    ) -> list[Project]:
+    ) -> list[dict]:
         ...
 
     @abstractmethod
@@ -114,7 +112,7 @@ class Repository(ABC):
         start_date: Optional[date] = None,
         completed_date: Optional[date] = None,
         github_url: Optional[str] = None,
-    ) -> Project:
+    ) -> dict:
         ...
 
     @abstractmethod
