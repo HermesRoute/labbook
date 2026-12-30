@@ -459,7 +459,10 @@ class CosmosDBRepository(Repository):
             week_key = f"{iso[0]}-W{iso[1]:02d}"
             result[week_key] = result.get(week_key, 0.0) + item["hours"]
 
-        return [{"week": week, "hours": hours} for week, hours in result.items()]
+        return sorted(
+           [{"week": week, "hours": hours} for week, hours in result.items()],
+           key=lambda x: x["week"],
+        )
 
     def get_hours_by_ref(
         self,
