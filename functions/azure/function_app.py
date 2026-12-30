@@ -138,3 +138,127 @@ def daily_reminder(timer: func.TimerRequest) -> None:
 
     webhook_url = os.environ["DISCORD_WEBHOOK_URL"]
     requests.post(webhook_url, json={"content": msg})
+
+@app.route(route="badge/streak", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+def create_streak_badge(req: func.HttpRequest) -> func.HttpResponse:
+    container = get_sessions_container()
+    yesterday = date.today() - timedelta(days=1)
+
+    streak = 0
+    check_date = yesterday
+    while True:
+        check_str = str(check_date)
+        result = list(container.query_items(
+            query="SELECT VALUE COUNT(1) FROM c WHERE c.date = @date",
+            parameters=[
+                {
+                    "name": "@date",
+                    "value": check_str,
+                }
+            ],
+            enable_cross_partition_query=True,
+        ))
+        if result[0] > 0:
+            streak += 1
+            check_date -= timedelta(days=1)
+        else:
+            break
+
+    today = date.today()
+    monday = today - timedelta(days=today.weekday())
+    week_items = list(container.query_items(
+        query="SELECT * FROM c WHERE c.date >= @start AND c.date <= @end",
+        parameters=[
+            {"name": "@start", "value": str(monday)},
+            {"name": "@end", "value": str(today)},
+        ],
+        enable_cross_partition_query=True,
+    ))
+    weekly_hours = sum(item["hours"] for item in week_items)
+
+    streak_text = f"{streak} day{'s' if streak != 1 else ''}"
+    weekly_text = f"{weekly_hours}h / 40h"
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="280" height="20">
+  <rect width="70" height="20" fill="#555" rx="3"/>
+  <rect x="70" width="80" height="20" fill="#4c1" rx="3"/>
+  <rect x="150" width="50" height="20" fill="#555" rx="3"/>
+  <rect x="200" width="80" height="20" fill="#07c" rx="3"/>
+  <text x="35" y="14" fill="#fff" text-anchor="middle"
+        font-family="Verdana" font-size="11">streak</text>
+  <text x="110" y="14" fill="#fff" text-anchor="middle"
+        font-family="Verdana" font-size="11">{streak_text}</text>
+  <text x="175" y="14" fill="#fff" text-anchor="middle"
+        font-family="Verdana" font-size="11">week</text>
+  <text x="240" y="14" fill="#fff" text-anchor="middle"
+        font-family="Verdana" font-size="11">{weekly_text}</text>
+</svg>'''
+
+    return func.HttpResponse(
+        svg,
+        mimetype="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=3600"}
+    )
+
+@app.route(route="badge/heatmap", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+def create_heatmap_badge(req: func.HttpRequest) -> func.HttpResponse:
+    container = get_sessions_container()
+
+    today = date.today()
+    start = today - timedelta(days=29)
+
+    items = list(container.query_items(
+        query="SELECT * FROM c WHERE c.date >= @start AND c.date <= @end",
+        parameters=[
+            {"name": "@start", "value": str(start)},
+            {"name": "@end", "value": str(today)},
+        ],
+        enable_cross_partition_query=True,
+    ))
+
+    daily_hours = {}
+    for item in items:
+        day = item["date"]
+        daily_hours[day] = daily_hours.get(day, 0.0) + item["hours"]
+
+    def get_color(hours: float) -> str:
+        if hours == 0.0:
+            return "#161b22"
+        elif hours < 1.0:
+            return "#0e4429"
+        elif hours < 2.0:
+            return "#006d32"
+        elif hours < 4.0:
+            return "#26a641"
+        else:
+            return "#39d353"
+
+    cell_size = 10
+    gap = 2
+    padding = 4
+    cols = 30
+    width = cols * (cell_size + gap) + padding * 2
+    height = cell_size + padding * 2
+
+    rects = []
+    for i in range(30):
+        day = start + timedelta(days=i)
+        hours = daily_hours.get(str(day), 0.0)
+        color = get_color(hours)
+        x = padding + i * (cell_size + gap)
+        y = padding
+        rects.append(
+            f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
+            f'fill="{color}" rx="2"/>'
+        )
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">
+  <rect width="{width}" height="{height}" fill="#0d1117" rx="3"/>
+  {"".join(rects)}
+</svg>'''
+
+    return func.HttpResponse(
+        svg,
+        mimetype="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
