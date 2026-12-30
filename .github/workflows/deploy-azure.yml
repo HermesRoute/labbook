@@ -51,12 +51,13 @@ jobs:
           resourceGroup: rg-labbook
           imageToDeploy: ghcr.io/hermesroute/labbook:${{ github.sha }}
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install Azure Functions Core Tools
-        run: |
-          curl -sL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-archive-keyring.gpg
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-archive-keyring.gpg] https://packages.microsoft.com/repos/microsoft-ubuntu-$(lsb_release -cs)-prod $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/dotnetdev.list
-          sudo apt-get update
-          sudo apt-get install -y azure-functions-core-tools-4
+        run: npm install -g azure-functions-core-tools@4 --unsafe-perm true
 
       - name: Deploy Azure Functions
         run: |
