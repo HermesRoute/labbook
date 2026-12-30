@@ -22,3 +22,6 @@ __pycache__/
 *.tfstate.backup
 .terraform/
 .terraform.lock.hcl
+
+# Azure Functions
+local.settings.json
