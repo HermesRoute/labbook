@@ -17,19 +17,37 @@ variable "project" {
 }
 
 variable "tenant_id" {
-  type        = string
+  type = string
   description = "Entra ID tenant ID"
-  sensitive   = true
+  sensitive = true
 }
 
 variable "client_id" {
-  type        = string
+  type = string
   description = "Entra ID app client ID"
-  sensitive   = true
+  sensitive = true
 }
 
 variable "client_secret" {
-  type        = string
+  type = string
   description = "Entra ID app client secret"
-  sensitive   = true
+  sensitive = true
+}
+
+variable "functions_location" {
+  type = string
+  default = "eastus"
+  description = "Azure region for the Functions App (may differ from main location due to quota)"
+}
+
+variable "function_api_key" {
+  type = string
+  description = "Azure function API key"
+  sensitive = true
+}
+
+variable "discord_webhook_url" {
+  type = string
+  description = "Discord webhook url"
+  sensitive = true
 }

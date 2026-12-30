@@ -252,3 +252,65 @@ resource "azurerm_key_vault_secret" "client_secret" {
   key_vault_id = azurerm_key_vault.labbook.id
   depends_on = [azurerm_role_assignment.terraform_kv_admin]
 }
+
+resource "azurerm_storage_account" "functions" {
+  name = "stlabbookfunc"
+  resource_group_name = azurerm_resource_group.labbook.name
+  location = var.functions_location
+  account_tier = "Standard"
+  account_replication_type = "LRS"
+}
+
+resource "azurerm_service_plan" "functions" {
+  name = "EastUSLinuxDynamicPlan"
+  resource_group_name = azurerm_resource_group.labbook.name
+  location = var.functions_location
+  os_type = "Linux"
+  sku_name = "Y1"
+}
+
+resource "azurerm_key_vault_secret" "function_api_key" {
+  name = "function-api-key"
+  value = var.function_api_key
+  key_vault_id = azurerm_key_vault.labbook.id
+  depends_on = [azurerm_role_assignment.terraform_kv_admin]
+}
+
+resource "azurerm_key_vault_secret" "discord_webhook_url" {
+  name = "discord-webhook-url"
+  value = var.discord_webhook_url
+  key_vault_id = azurerm_key_vault.labbook.id
+  depends_on = [azurerm_role_assignment.terraform_kv_admin]
+}
+
+resource "azurerm_role_assignment" "func_kv_reader" {
+  scope = azurerm_key_vault.labbook.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id = azurerm_linux_function_app.labbook.identity[0].principal_id
+}
+
+resource "azurerm_linux_function_app" "labbook" {
+  name = "func-${var.project}"
+  resource_group_name = azurerm_resource_group.labbook.name
+  location = var.functions_location
+  storage_account_name = azurerm_storage_account.functions.name
+  storage_account_access_key = azurerm_storage_account.functions.primary_access_key
+  service_plan_id = azurerm_service_plan.functions.id
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  site_config {
+    application_stack {
+      python_version = "3.11"
+    }
+  }
+
+  app_settings = { 
+    COSMOS_ENDPOINT = azurerm_cosmosdb_account.labbook.endpoint
+    COSMOS_KEY = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.cosmos_key.id})"
+    FUNCTION_API_KEY = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.function_api_key.id})"
+    DISCORD_WEBHOOK_URL = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.discord_webhook_url.id})"
+   }
+}

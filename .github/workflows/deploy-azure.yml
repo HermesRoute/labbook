@@ -50,3 +50,17 @@ jobs:
           containerAppName: ca-labbook
           resourceGroup: rg-labbook
           imageToDeploy: ghcr.io/hermesroute/labbook:${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install function dependencies
+        run: pip install -r functions/azure/requirements.txt
+
+      - name: Deploy Azure Functions
+        uses: Azure/functions-action@v1
+        with:
+          app-name: func-labbook
+          package: functions/azure
