@@ -15,10 +15,10 @@ def get_current_streak() -> int:
     data = response.json()
 
     streak = 0
-    today = date.today()
+    yesterday = date.today() - timedelta(days=1)
 
     while True:
-        check_date = today - timedelta(days=streak)
+        check_date = yesterday - timedelta(days=streak)
         day_str = str(check_date)
         if day_str in data and data[day_str] > 0:
             streak += 1
