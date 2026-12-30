@@ -286,6 +286,7 @@ class CosmosDBRepository(Repository):
             enable_cross_partition_query=True,
         ))
         doc = items[0]
+        old_status = doc["status"]
 
         if name is not None:
             doc["name"] = name
@@ -299,6 +300,9 @@ class CosmosDBRepository(Repository):
             doc["completed_date"] = str(completed_date)
         if vendor_url is not None:
             doc["vendor_url"] = vendor_url
+
+        if status is not None and status != old_status:
+            self.certs.delete_item(item=id, partition_key=old_status)
 
         self.certs.upsert_item(body=doc)
         return doc
@@ -393,6 +397,7 @@ class CosmosDBRepository(Repository):
             enable_cross_partition_query=True,
         ))
         doc = items[0]
+        old_status = doc["status"]
 
         if name is not None:
             doc["name"] = name
@@ -406,6 +411,9 @@ class CosmosDBRepository(Repository):
             doc["completed_date"] = str(completed_date)
         if github_url is not None:
             doc["github_url"] = github_url
+
+        if status is not None and status != old_status:
+            self.projects.delete_item(item=id, partition_key=old_status)
 
         self.projects.upsert_item(body=doc)
         return doc
