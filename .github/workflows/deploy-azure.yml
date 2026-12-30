@@ -62,4 +62,13 @@ jobs:
       - name: Deploy Azure Functions
         run: |
           cd functions/azure
+          cat > local.settings.json << 'EOF'
+          {
+            "IsEncrypted": false,
+            "Values": {
+              "FUNCTIONS_WORKER_RUNTIME": "python",
+              "AzureWebJobsStorage": ""
+            }
+          }
+          EOF
           func azure functionapp publish func-labbook
