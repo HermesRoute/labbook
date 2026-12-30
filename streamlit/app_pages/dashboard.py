@@ -142,7 +142,7 @@ if heatmap_data:
         plot_bgcolor="rgba(0,0,0,0)",
     )
 
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 else:
     st.info("No activity data yet.")
 
@@ -166,7 +166,7 @@ with chart_col1:
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     else:
         st.info("No study sessions logged yet.")
 with chart_col2:
@@ -186,6 +186,6 @@ with chart_col2:
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     else:
         st.info("No trends data yet.")

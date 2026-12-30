@@ -302,6 +302,99 @@ resource "azurerm_linux_function_app" "labbook" {
   }
 
   site_config {
+    ip_restriction_default_action = "Deny"
+
+    ip_restriction {
+      name       = "cloudflare-1"
+      ip_address = "173.245.48.0/20"
+      action     = "Allow"
+      priority   = 100
+    }
+    ip_restriction {
+      name       = "cloudflare-2"
+      ip_address = "103.21.244.0/22"
+      action     = "Allow"
+      priority   = 101
+    }
+    ip_restriction {
+      name       = "cloudflare-3"
+      ip_address = "103.22.200.0/22"
+      action     = "Allow"
+      priority   = 102
+    }
+    ip_restriction {
+      name       = "cloudflare-4"
+      ip_address = "103.31.4.0/22"
+      action     = "Allow"
+      priority   = 103
+    }
+    ip_restriction {
+      name       = "cloudflare-5"
+      ip_address = "141.101.64.0/18"
+      action     = "Allow"
+      priority   = 104
+    }
+    ip_restriction {
+      name       = "cloudflare-6"
+      ip_address = "108.162.192.0/18"
+      action     = "Allow"
+      priority   = 105
+    }
+    ip_restriction {
+      name       = "cloudflare-7"
+      ip_address = "190.93.240.0/20"
+      action     = "Allow"
+      priority   = 106
+    }
+    ip_restriction {
+      name       = "cloudflare-8"
+      ip_address = "188.114.96.0/20"
+      action     = "Allow"
+      priority   = 107
+    }
+    ip_restriction {
+      name       = "cloudflare-9"
+      ip_address = "197.234.240.0/22"
+      action     = "Allow"
+      priority   = 108
+    }
+    ip_restriction {
+      name       = "cloudflare-10"
+      ip_address = "198.41.128.0/17"
+      action     = "Allow"
+      priority   = 109
+    }
+    ip_restriction {
+      name       = "cloudflare-11"
+      ip_address = "162.158.0.0/15"
+      action     = "Allow"
+      priority   = 110
+    }
+    ip_restriction {
+      name       = "cloudflare-12"
+      ip_address = "104.16.0.0/13"
+      action     = "Allow"
+      priority   = 111
+    }
+    ip_restriction {
+      name       = "cloudflare-13"
+      ip_address = "104.24.0.0/14"
+      action     = "Allow"
+      priority   = 112
+    }
+    ip_restriction {
+      name       = "cloudflare-14"
+      ip_address = "172.64.0.0/13"
+      action     = "Allow"
+      priority   = 113
+    }
+    ip_restriction {
+      name       = "cloudflare-15"
+      ip_address = "131.0.72.0/22"
+      action     = "Allow"
+      priority   = 114
+    }
+
     application_stack {
       python_version = "3.11"
     }
