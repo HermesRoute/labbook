@@ -78,7 +78,7 @@ if active_certs:
                                 "name": new_name,
                                 "vendor_url": new_vendor_url or None,
                                 "start_date": str(new_start_date) if new_start_date else None,
-                                "status": new_status,
+                                "status": new_status if new_status is not None else cert["status"],
                             },
                             headers=get_auth_headers()
                         )

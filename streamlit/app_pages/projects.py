@@ -42,19 +42,21 @@ if projects:
                     st.link_button("GitHub URL", project["github_url"])
             if is_authenticated():
                 with col2:
-                    is_active = st.toggle(
-                        "Active",
-                        value=project["status"] == "active",
-                        key=f"toggle-{project['id']}",
-                    )
-                    new_status = "active" if is_active else "paused"
-                    if new_status != project["status"]:
+                    def toggle_status(project_id, current_status):
+                        new_status = "paused" if current_status == "active" else "active"
                         requests.patch(
-                            f"{API_URL}/api/projects/{project['id']}",
+                            f"{API_URL}/api/projects/{project_id}",
                             json={"status": new_status},
                             headers=get_auth_headers(),
                         )
-                        st.rerun()
+
+                    st.toggle(
+                            "Active",
+                            value=project["status"] == "active",
+                            key=f"toggle-{project['id']}",
+                            on_change=toggle_status,
+                            args=(project["id"], project["status"]),
+                        )
             if is_authenticated():
                 with st.expander("Edit"):
                     new_name = st.text_input("Name", value=project["name"], key=f"name-{project['id']}")
