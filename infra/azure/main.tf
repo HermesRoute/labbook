@@ -151,7 +151,7 @@ resource "azurerm_container_app" "labbook" {
         }
         env {
           name  = "REDIRECT_URI"
-          value = "https://labbook-azure.hermesroute.com"
+          value = "https://labbook.hermesroute.com"
         }
     }
   }
