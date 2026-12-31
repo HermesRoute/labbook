@@ -31,7 +31,7 @@ def get_duration_days(cert: dict) -> int | None:
     if cert.get("start_date") and cert.get("completed_date"):
         start = date.fromisoformat(cert["start_date"])
         completed = date.fromisoformat(cert["completed_date"])
-        return (completed - start).days
+        return (completed - start).days + 1
     return None
 
 completed_certs = get_completed_certs()
