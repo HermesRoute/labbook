@@ -3,12 +3,13 @@ from __future__ import annotations
 import streamlit as st
 import requests
 import plotly.graph_objects as go
+import plotly.express as px
 from datetime import date, timedelta
 
 st.title("Labbook Dashboard")
 
 API_URL = "http://localhost:8000"
-colors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+colors = px.colors.qualitative.Alphabet
 
 def get_current_streak() -> int:
     response = requests.get(f"{API_URL}/api/sessions/heatmap")
@@ -62,7 +63,7 @@ def get_monthly_hours() -> float:
 def get_active_cert_count() -> int:
     response = requests.get(f"{API_URL}/api/certs")
     certs = response.json()
-    return len([cert for cert in certs if cert["status"] != "completed"])
+    return len([cert for cert in certs if cert["status"] == "active"])
     
 
 col1, col2, col3, col4 = st.columns(4)
