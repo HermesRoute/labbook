@@ -21,7 +21,7 @@ class SessionRead(BaseModel):
     notes: Optional[str] = None
     created_at: datetime
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "coerce_numbers_to_str": True}
 
 class CertCreate(BaseModel):
     name: str
@@ -42,7 +42,7 @@ class CertRead(BaseModel):
     total_hours: float
     vendor_url: Optional[str] = None
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "coerce_numbers_to_str": True}
 
 class CertUpdate(BaseModel):
     name: Optional[str] = None
@@ -71,7 +71,7 @@ class ProjectRead(BaseModel):
     total_hours: float
     github_url: Optional[str] = None
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "coerce_numbers_to_str": True}
 
 class ProjectUpdate(BaseModel):
     name: Optional[str] = None
